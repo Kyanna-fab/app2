@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Go Out With Me? 💙</title>
+    <!-- Favicon link (Optional blue heart emoji) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💙</text></svg>">
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Canvas Confetti Library for celebration effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <!-- Floating Background Shapes & Sparkles -->
+    <div class="floating-bg">
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <span class="sparkle-heart">💙</span>
+        <span class="sparkle-heart">✨</span>
+        <span class="sparkle-heart">💙</span>
+        <span class="sparkle-heart">✨</span>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="card-container">
+
+        <!-- CARD 1: THE INVITATION -->
+        <div class="card active" id="card-invite">
+            <div class="card-icon">💌</div>
+            <h1 id="invite-title">Will you go on a date with me?</h1>
+            <p class="subtitle">pretty please?</p>
+            <div class="btn-container">
+                <button class="btn btn-primary" id="btn-yes">Yes! 💙</button>
+                <button class="btn btn-secondary btn-no-evasive" id="btn-no">No</button>
+            </div>
+        </div>
+
+        <!-- CARD 2: FOOD CHOICES -->
+        <div class="card" id="card-food">
+            <button class="back-arrow" id="back-to-invite" aria-label="Go back">←</button>
+            <div class="card-icon">🍽️</div>
+            <h2>What are we feeling?</h2>
+            <p class="subtitle">pick your vibe</p>
+            
+            <div class="food-grid">
+                <div class="food-item" data-food="Pizza">
+                    <span class="food-emoji">🍕</span>
+                    <span class="food-label">Pizza</span>
+                </div>
+                <div class="food-item" data-food="Burgers">
+                    <span class="food-emoji">🍔</span>
+                    <span class="food-label">Burgers</span>
+                </div>
+                <div class="food-item" data-food="Pilau x mango salsa">
+                    <span class="food-emoji">🍚</span>
+                    <span class="food-label" style="font-size: 0.8rem;">Pilau x mango salsa</span>
+                </div>
+                <div class="food-item" data-food="Smocha">
+                    <span class="food-emoji">🌮🌭</span>
+                    <span class="food-label">Smocha</span>
+                </div>
+                <div class="food-item" data-food="Chapo beans x ovacado">
+                    <span class="food-emoji">🥑</span>
+                    <span class="food-label" style="font-size: 0.8rem;">Chapo beans x ovacado</span>
+                </div>
+                <div class="food-item" data-food="Dessert">
+                    <span class="food-emoji">🍰</span>
+                    <span class="food-label">Dessert</span>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="btn-food-next" style="width: 100%;" disabled>Next ✨</button>
+        </div>
+
+        <!-- CARD 3: SCHEDULING -->
+        <div class="card" id="card-schedule">
+            <button class="back-arrow" id="back-to-food" aria-label="Go back">←</button>
+            <div class="card-icon calendar-icon">📅</div>
+            <h2>So... when are you free?</h2>
+            <p class="subtitle">let's make it official</p>
+
+            <div class="input-group">
+                <label class="input-label" for="date-picker">Pick a Day 📅</label>
+                <div class="date-input-wrapper">
+                    <input type="date" id="date-picker" class="input-control" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label" for="time-picker">What Time? ⏰</label>
+                <select id="time-picker" class="input-control" required>
+                    <option value="" disabled selected>Select a time...</option>
+                    <option value="12:00 PM">12:00 PM (Lunch)</option>
+                    <option value="1:00 PM">1:00 PM</option>
+                    <option value="2:00 PM">2:00 PM</option>
+                    <option value="5:00 PM">5:00 PM</option>
+                    <option value="6:00 PM">6:00 PM</option>
+                    <option value="7:00 PM">7:00 PM (Dinner)</option>
+                    <option value="8:00 PM">8:00 PM</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary" id="btn-schedule-submit" style="width: 100%; margin-top: 10px;">Lock it in! 🔒</button>
+        </div>
+
+        <!-- CARD 4: CONFIRMATION -->
+        <div class="card" id="card-confirmation">
+            <div class="card-icon">🚗</div>
+            <h2>glad you didn't say no.</h2>
+            <h2>be ready by <span id="summary-time-inline" style="color: var(--accent-blue-hover); font-weight: 700;">6:00 PM</span>, I'm coming to get you 🚗</h2>
+            
+            <span class="hearts-row">💙 💙 💙 💙 💙</span>
+
+            <div class="summary-box">
+                <div class="summary-item">
+                    <span class="summary-icon">🍽️</span>
+                    <div class="summary-text">Cravings: <span id="summary-food">Pizza, Ramen</span></div>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-icon">📅</span>
+                    <div class="summary-text">Date: <span id="summary-date">TBD</span></div>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-icon">⏰</span>
+                    <div class="summary-text">Time: <span id="summary-time">TBD</span></div>
+                </div>
+            </div>
+
+            <div class="share-options">
+                <button class="btn btn-primary btn-share btn-whatsapp" id="btn-whatsapp">
+                    Send RSVP via WhatsApp 💬
+                </button>
+                <button class="btn btn-secondary btn-share btn-clipboard" id="btn-clipboard">
+                    Copy Details to Share 📋
+                </button>
+            </div>
+
+            <a href="#" class="watermark" id="btn-restart">
+                <span class="watermark-dot"></span>
+                <span>Plan Another Date?</span>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification for Clipboards -->
+    <div class="toast" id="clipboard-toast">
+        <span>📋</span> RSVP details copied to clipboard!
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

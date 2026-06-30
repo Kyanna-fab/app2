@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Go Out With Me? 💙</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💙</text></svg>">
+    <!-- Canvas Confetti Library for celebration effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* --- STYLES --- */
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Quicksand:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-gradient-start: #f0f9ff;
+            --bg-gradient-end: #e0f2fe;
+            --accent-blue: #0284c7;
+            --accent-blue-hover: #0369a1;
+            --accent-blue-light: #bae6fd;
+            --accent-blue-glow: rgba(56, 189, 248, 0.4);
+            --card-bg: rgba(255, 255, 255, 0.35);
+            --card-border: rgba(255, 255, 255, 0.45);
+            --text-main: #0c4a6e;
+            --text-muted: #38bdf8;
+            --text-dark: #0369a1;
+            --font-heading: 'Playfair Display', Georgia, serif;
+            --font-body: 'Outfit', sans-serif;
+            --font-accent: 'Quicksand', sans-serif;
+            --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-main);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        html {
+            height: -webkit-fill-available;
+        }
+
+        .floating-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .floating-shape {
+            position: absolute;
+            display: block;
+            background: rgba(14, 165, 233, 0.08);
+            border-radius: 50%;
+            animation: float-around 20s infinite linear;
+        }
+
+        .floating-shape:nth-child(1) { width: 250px; height: 250px; top: -50px; left: -50px; animation-duration: 25s; }
+        .floating-shape:nth-child(2) { width: 180px; height: 180px; bottom: -30px; right: 5%; background: rgba(56, 189, 248, 0.1); animation-duration: 18s; }
+        .floating-shape:nth-child(3) { width: 120px; height: 120px; top: 40%; right: -20px; animation-duration: 22s; background: rgba(186, 230, 253, 0.15); }
+        .floating-shape:nth-child(4) { width: 80px; height: 80px; bottom: 30%; left: 10%; animation-duration: 15s; }
+
+        .sparkle-heart {
+            position: absolute;
+            color: rgba(2, 132, 199, 0.12);
+            font-size: 24px;
+            pointer-events: none;
+            animation: float-heart 8s ease-in-out infinite;
+        }
+
+        .sparkle-heart:nth-child(5) { top: 15%; left: 20%; animation-delay: 0s; font-size: 32px; }
+        .sparkle-heart:nth-child(6) { top: 65%; left: 15%; animation-delay: 2s; font-size: 20px; }
+        .sparkle-heart:nth-child(7) { top: 25%; right: 25%; animation-delay: 4s; font-size: 28px; }
+        .sparkle-heart:nth-child(8) { top: 75%; right: 15%; animation-delay: 6s; font-size: 24px; }
+
+        .card-container {
+            width: 100%;
+            max-width: 440px;
+            min-height: 520px;
+            z-index: 10;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 40px 32px;
+            box-shadow: 0 8px 32px 0 rgba(2, 132, 199, 0.08), 0 1px 2px 0 rgba(255, 255, 255, 0.5) inset;
+            text-align: center;
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px) scale(0.95);
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0) scale(1);
+            position: relative;
+        }
+
+        .card.slide-left { transform: translateX(-120%) rotate(-5deg); opacity: 0; }
+        .card.slide-right { transform: translateX(120%) rotate(5deg); opacity: 0; }
+
+        h1 {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.25;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-family: var(--font-accent);
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 30px;
+            letter-spacing: 0.5px;
+        }
+
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 4px 6px rgba(2, 132, 199, 0.15));
+            animation: wiggle 3s ease-in-out infinite;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 16px;
+            width: 100%;
+            justify-content: center;
+            margin-top: 24px;
+            position: relative;
+        }
+
+        .btn {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 14px 28px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition-bounce);
+            outline: none;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: #ffffff;
+            flex: 1.2;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px var(--accent-blue-glow), 0 0 0 4px rgba(14, 165, 233, 0.15);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.7);
+            color: var(--text-dark);
+            border: 1px solid var(--accent-blue-light);
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .back-arrow {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-dark);
+            opacity: 0.6;
+            transition: var(--transition-bounce);
+            z-index: 20;
+        }
+
+        .back-arrow:hover { opacity: 1; transform: translateX(-3px) scale(1.1); }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+
+        .food-item {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(2, 132, 199, 0.15);
+            border-radius: 20px;
+            padding: 16px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition-bounce);
+        }
+
+        .food-item:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 6px 15px rgba(2, 132, 199, 0.08);
+        }
+
+        .food-emoji { font-size: 32px; }
+        .food-label { font-family: var(--font-accent); font-size: 0.9rem; font-weight: 600; }
+
+        .food-item.selected {
+            background: rgba(224, 242, 254, 0.8);
+            border: 2px solid var(--accent-blue);
+            transform: scale(1.02);
+        }
+
+        .food-item.selected .food-emoji { animation: bounce 0.6s ease; }
+
+        .input-group { width: 100%; text-align: left; margin-bottom: 20px; }
+        .input-label { font-family: var(--font-accent); font-size: 0.9rem; font-weight: 600; color: var(--text-dark); display: block; margin-bottom: 8px; }
+        .input-control {
+            width: 100%; padding: 14px 18px; border-radius: 16px; border: 1px solid rgba(2, 132, 199, 0.25);
+            background: rgba(255, 255, 255, 0.7); color: var(--text-main); font-family: var(--font-body); font-size: 1rem;
+            outline: none; transition: var(--transition-smooth);
+        }
+        .input-control:focus { background: #ffffff; border-color: var(--accent-blue); }
+
+        select.input-control {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%230369a1'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 16px center; background-size: 16px; padding-right: 40px;
+        }
+
+        .date-input-wrapper { position: relative; }
+        .date-input-wrapper::after { content: "📅"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+
+        .hearts-row { color: #38bdf8; font-size: 14px; letter-spacing: 4px; margin: 15px 0; animation: pulse-slow 2s infinite; }
+
+        .summary-box { width: 100%; background: rgba(255, 255, 255, 0.5); border: 1px dashed rgba(2, 132, 199, 0.3); border-radius: 20px; padding: 16px; margin: 20px 0; text-align: left; }
+        .summary-item { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .summary-icon { font-size: 20px; }
+        .summary-text { font-weight: 500; }
+        .summary-text span { font-weight: 700; color: var(--accent-blue-hover); }
+
+        .share-options { width: 100%; margin-top: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .btn-share { width: 100%; font-size: 0.95rem; }
+        .btn-whatsapp { background: #25d366; color: #ffffff; }
+        .btn-whatsapp:hover { background: #20ba5a; }
+        .btn-clipboard { background: rgba(255, 255, 255, 0.8); color: var(--text-main); border: 1px solid var(--accent-blue-light); }
+
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--text-main); color: #ffffff; padding: 12px 24px; border-radius: 30px;
+            font-size: 0.9rem; font-weight: 500; opacity: 0; transition: var(--transition-bounce); z-index: 2000;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        .watermark {
+            margin-top: 24px; font-family: var(--font-accent); font-size: 0.75rem; font-weight: 600; color: #ffffff;
+            background: rgba(2, 132, 199, 0.4); border: 1px solid rgba(255, 255, 255, 0.3); padding: 6px 14px; border-radius: 30px;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .watermark-dot { width: 6px; height: 6px; background-color: #22c55e; border-radius: 50%; animation: ping 1.5s infinite; }
+
+        @keyframes float-around {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(30px, 40px) rotate(180deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+        @keyframes float-heart {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.3; }
+            50% { transform: translateY(-20px) rotate(15deg) scale(1.1); opacity: 0.8; }
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-8deg) scale(1.05); }
+            75% { transform: rotate(8deg) scale(1.05); }
+        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes ping { 0%, 100% { transform: scale(0.8); opacity: 0.5; } 50% { transform: scale(1.2); opacity: 1; } }
+        @keyframes pulse-slow { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+
+        @media (max-width: 480px) {
+            body { padding: 16px; }
+            .card { padding: 32px 20px; border-radius: 28px; }
+            h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.5rem; }
+            .food-grid { gap: 12px; }
+            .food-item { padding: 12px 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-bg">
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <span class="sparkle-heart">💙</span>
+        <span class="sparkle-heart">✨</span>
+        <span class="sparkle-heart">💙</span>
+        <span class="sparkle-heart">✨</span>
+    </div>
+
+    <div class="card-container">
+        <!-- CARD 1 -->
+        <div class="card active" id="card-invite">
+            <div class="card-icon">💌</div>
+            <h1 id="invite-title">Allan, will you go on a date with me?</h1>
+            <p class="subtitle">pretty please?</p>
+            <div class="btn-container">
+                <button class="btn btn-primary" id="btn-yes">Yes! 💙</button>
+                <button class="btn btn-secondary btn-no-evasive" id="btn-no">No</button>
+            </div>
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="card" id="card-food">
+            <button class="back-arrow" id="back-to-invite" aria-label="Go back">←</button>
+            <div class="card-icon">🍽️</div>
+            <h2>What are we feeling?</h2>
+            <p class="subtitle">pick your vibe</p>
+            <div class="food-grid">
+                <div class="food-item" data-food="Pizza">
+                    <span class="food-emoji">🍕</span>
+                    <span class="food-label">Pizza</span>
+                </div>
+                <div class="food-item" data-food="Burgers">
+                    <span class="food-emoji">🍔</span>
+                    <span class="food-label">Burgers</span>
+                </div>
+                <div class="food-item" data-food="Pilau x mango salsa">
+                    <span class="food-emoji">🍚</span>
+                    <span class="food-label" style="font-size: 0.8rem;">Pilau x mango salsa</span>
+                </div>
+                <div class="food-item" data-food="Smocha">
+                    <span class="food-emoji">🌮🌭</span>
+                    <span class="food-label">Smocha</span>
+                </div>
+                <div class="food-item" data-food="Chapo beans x ovacado">
+                    <span class="food-emoji">🥑</span>
+                    <span class="food-label" style="font-size: 0.8rem;">Chapo beans x ovacado</span>
+                </div>
+                <div class="food-item" data-food="Dessert">
+                    <span class="food-emoji">🍰</span>
+                    <span class="food-label">Dessert</span>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="btn-food-next" style="width: 100%;" disabled>Next ✨</button>
+        </div>
+
+        <!-- CARD 3 -->
+        <div class="card" id="card-schedule">
+            <button class="back-arrow" id="back-to-food" aria-label="Go back">←</button>
+            <div class="card-icon calendar-icon">📅</div>
+            <h2>So... when are you free?</h2>
+            <p class="subtitle">let's make it official</p>
+            <div class="input-group">
+                <label class="input-label" for="date-picker">Pick a Day 📅</label>
+                <div class="date-input-wrapper">
+                    <input type="date" id="date-picker" class="input-control" required>
+                </div>
+            </div>
+            <div class="input-group">
+                <label class="input-label" for="time-picker">What Time? ⏰</label>
+                <select id="time-picker" class="input-control" required>
+                    <option value="" disabled selected>Select a time...</option>
+                    <option value="12:00 PM">12:00 PM (Lunch)</option>
+                    <option value="1:00 PM">1:00 PM</option>
+                    <option value="2:00 PM">2:00 PM</option>
+                    <option value="5:00 PM">5:00 PM</option>
+                    <option value="6:00 PM">6:00 PM</option>
+                    <option value="7:00 PM">7:00 PM (Dinner)</option>
+                    <option value="8:00 PM">8:00 PM</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" id="btn-schedule-submit" style="width: 100%; margin-top: 10px;">Lock it in! 🔒</button>
+        </div>
+
+        <!-- CARD 4 -->
+        <div class="card" id="card-confirmation">
+            <div class="card-icon">🚗</div>
+            <h2>glad you didn't say no.</h2>
+            <h2>be ready by <span id="summary-time-inline" style="color: var(--accent-blue-hover); font-weight: 700;">6:00 PM</span>, I'm coming to get you 🚗</h2>
+            <span class="hearts-row">💙 💙 💙 💙 💙</span>
+            <div class="summary-box">
+                <div class="summary-item">
+                    <span class="summary-icon">🍽️</span>
+                    <div class="summary-text">Cravings: <span id="summary-food">Pizza, Ramen</span></div>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-icon">📅</span>
+                    <div class="summary-text">Date: <span id="summary-date">TBD</span></div>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-icon">⏰</span>
+                    <div class="summary-text">Time: <span id="summary-time">TBD</span></div>
+                </div>
+            </div>
+            <div class="share-options">
+                <button class="btn btn-primary btn-share btn-whatsapp" id="btn-whatsapp">Send RSVP via WhatsApp 💬</button>
+                <button class="btn btn-secondary btn-share btn-clipboard" id="btn-clipboard">Copy Details to Share 📋</button>
+            </div>
+            <a href="#" class="watermark" id="btn-restart">
+                <span class="watermark-dot"></span>
+                <span>Plan Another Date?</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="toast" id="clipboard-toast">📋 RSVP details copied to clipboard!</div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            let selectedFoods = [];
+            let selectedDate = "";
+            let selectedTime = "";
+
+            const cardInvite = document.getElementById("card-invite");
+            const cardFood = document.getElementById("card-food");
+            const cardSchedule = document.getElementById("card-schedule");
+            const cardConfirmation = document.getElementById("card-confirmation");
+
+            const btnYes = document.getElementById("btn-yes");
+            const btnNo = document.getElementById("btn-no");
+            const btnFoodNext = document.getElementById("btn-food-next");
+            const btnScheduleSubmit = document.getElementById("btn-schedule-submit");
+            const btnWhatsapp = document.getElementById("btn-whatsapp");
+            const btnClipboard = document.getElementById("btn-clipboard");
+            const btnRestart = document.getElementById("btn-restart");
+
+            const backToInvite = document.getElementById("back-to-invite");
+            const backToFood = document.getElementById("back-to-food");
+            const foodItems = document.querySelectorAll(".food-item");
+
+            const datePicker = document.getElementById("date-picker");
+            const timePicker = document.getElementById("time-picker");
+
+            const summaryFood = document.getElementById("summary-food");
+            const summaryDate = document.getElementById("summary-date");
+            const summaryTime = document.getElementById("summary-time");
+            const summaryTimeInline = document.getElementById("summary-time-inline");
+
+            const toast = document.getElementById("clipboard-toast");
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetName = urlParams.get('name');
+            const inviteTitle = document.getElementById("invite-title");
+            if (targetName && inviteTitle) {
+                inviteTitle.textContent = `${targetName}, will you go on a date with me?`;
+            }
+
+            const today = new Date().toISOString().split("T")[0];
+            datePicker.min = today;
+
+            function navigateToCard(fromCard, toCard, direction = "next") {
+                if (direction === "next") {
+                    fromCard.classList.add("slide-left");
+                    setTimeout(() => {
+                        fromCard.classList.remove("active", "slide-left");
+                        toCard.classList.add("active");
+                    }, 400);
+                } else {
+                    fromCard.classList.add("slide-right");
+                    setTimeout(() => {
+                        fromCard.classList.remove("active", "slide-right");
+                        toCard.classList.remove("slide-left", "slide-right");
+                        toCard.classList.add("active");
+                    }, 400);
+                }
+            }
+
+            function moveNoButton(e) {
+                if (e && e.type === 'touchstart') e.preventDefault();
+                const btnWidth = btnNo.offsetWidth;
+                const btnHeight = btnNo.offsetHeight;
+                const viewportWidth = window.innerWidth;
+                const viewportHeight = window.innerHeight;
+                const maxLeft = viewportWidth - btnWidth - 30;
+                const maxTop = viewportHeight - btnHeight - 30;
+
+                let randomLeft = Math.floor(Math.random() * maxLeft);
+                let randomTop = Math.floor(Math.random() * maxTop);
+
+                const yesRect = btnYes.getBoundingClientRect();
+                const padding = 60;
+
+                if (
+                    randomLeft + btnWidth > yesRect.left - padding &&
+                    randomLeft < yesRect.right + padding &&
+                    randomTop + btnHeight > yesRect.top - padding &&
+                    randomTop < yesRect.bottom + padding
+                ) {
+                    randomLeft = (randomLeft + yesRect.width + padding) % maxLeft;
+                    randomTop = (randomTop + yesRect.height + padding) % maxTop;
+                }
+
+                btnNo.style.position = "fixed";
+                btnNo.style.zIndex = "1000";
+                btnNo.style.left = `${Math.max(15, randomLeft)}px`;
+                btnNo.style.top = `${Math.max(15, randomTop)}px`;
+                btnNo.style.margin = "0";
+
+                const angle = (Math.random() - 0.5) * 30;
+                const scale = 0.85 + Math.random() * 0.25;
+                btnNo.style.transform = `rotate(${angle}deg) scale(${scale})`;
+            }
+
+            btnNo.addEventListener("mouseover", moveNoButton);
+            btnNo.addEventListener("touchstart", moveNoButton, { passive: false });
+            btnNo.addEventListener("click", (e) => { e.preventDefault(); moveNoButton(); });
+
+            btnYes.addEventListener("click", () => navigateToCard(cardInvite, cardFood, "next"));
+
+            foodItems.forEach(item => {
+                item.addEventListener("click", () => {
+                    const foodName = item.getAttribute("data-food");
+                    if (item.classList.contains("selected")) {
+                        item.classList.remove("selected");
+                        selectedFoods = selectedFoods.filter(food => food !== foodName);
+                    } else {
+                        item.classList.add("selected");
+                        selectedFoods.push(foodName);
+                    }
+                    btnFoodNext.disabled = selectedFoods.length === 0;
+                });
+            });
+
+            btnFoodNext.addEventListener("click", () => navigateToCard(cardFood, cardSchedule, "next"));
+            backToInvite.addEventListener("click", () => navigateToCard(cardFood, cardInvite, "back"));
+            backToFood.addEventListener("click", () => navigateToCard(cardSchedule, cardFood, "back"));
+
+            btnScheduleSubmit.addEventListener("click", () => {
+                selectedDate = datePicker.value;
+                selectedTime = timePicker.value;
+
+                if (!selectedDate) { datePicker.focus(); showToast("⚠️ Please select a day!"); return; }
+                if (!selectedTime) { timePicker.focus(); showToast("⚠️ Please select a time!"); return; }
+
+                const dateOptions = { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' };
+                const formattedDate = new Date(selectedDate).toLocaleDateString("en-US", dateOptions);
+
+                summaryFood.textContent = selectedFoods.join(", ");
+                summaryDate.textContent = formattedDate;
+                summaryTime.textContent = selectedTime;
+                summaryTimeInline.textContent = selectedTime.split(" (")[0];
+
+                navigateToCard(cardSchedule, cardConfirmation, "next");
+                triggerCelebration();
+            });
+
+            function triggerCelebration() {
+                const duration = 4 * 1000;
+                const end = Date.now() + duration;
+                (function frame() {
+                    confetti({ particleCount: 4, angle: 60, spread: 60, origin: { x: 0, y: 0.8 }, colors: ['#0284c7', '#38bdf8', '#bae6fd', '#ffffff'] });
+                    confetti({ particleCount: 4, angle: 120, spread: 60, origin: { x: 1, y: 0.8 }, colors: ['#0284c7', '#38bdf8', '#bae6fd', '#ffffff'] });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                }());
+            }
+
+            function showToast(message) {
+                toast.innerHTML = message;
+                toast.classList.add("show");
+                setTimeout(() => toast.classList.remove("show"), 3000);
+            }
+
+            function buildRSVPMessage() {
+                const dateOptions = { weekday: 'long', month: 'short', day: 'numeric' };
+                const formattedDate = new Date(selectedDate).toLocaleDateString("en-US", dateOptions);
+                let foodIconText = "";
+                selectedFoods.forEach(food => {
+                    if (food === "Pizza") foodIconText += "🍕 ";
+                    if (food === "Burgers") foodIconText += "🍔 ";
+                    if (food === "Pilau x mango salsa") foodIconText += "🍚 ";
+                    if (food === "Smocha") foodIconText += "🌮🌭 ";
+                    if (food === "Chapo beans x ovacado") foodIconText += "🥑 ";
+                    if (food === "Dessert") foodIconText += "🍰 ";
+                });
+                return `Yes! I would love to go on a date with you! 💙\n\nCravings: ${selectedFoods.join(", ")} ${foodIconText}\nDate: ${formattedDate}\nTime: ${selectedTime}\n\nGlad I didn't say no! 😉🚗`;
+            }
+
+            btnWhatsapp.addEventListener("click", () => {
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(buildRSVPMessage())}`, "_blank");
+            });
+
+            btnClipboard.addEventListener("click", () => {
+                navigator.clipboard.writeText(buildRSVPMessage()).then(() => {
+                    showToast("📋 RSVP details copied to clipboard!");
+                }).catch(err => {
+                    showToast("❌ Failed to copy automatically.");
+                });
+            });
+
+            btnRestart.addEventListener("click", (e) => {
+                e.preventDefault();
+                selectedFoods = []; selectedDate = ""; selectedTime = "";
+                datePicker.value = ""; timePicker.selectedIndex = 0;
+                foodItems.forEach(item => item.classList.remove("selected"));
+                btnFoodNext.disabled = true;
+                btnNo.style.position = ""; btnNo.style.left = ""; btnNo.style.top = ""; btnNo.style.transform = ""; btnNo.style.margin = "";
+                cardConfirmation.classList.remove("active"); cardInvite.classList.add("active");
+                document.querySelectorAll(".card").forEach(card => card.classList.remove("slide-left", "slide-right"));
+            });
+        });
+    </script>
+</body>
+</html>
